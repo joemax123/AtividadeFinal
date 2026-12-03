@@ -1,53 +1,53 @@
-const form = document.getElementById('form');
-const lista = document.getElementById('lista');
-let dados = JSON.parse(localStorage.getItem('dadosNotas')) || [];
+let alunos = JSON.parse(localStorage.getItem('dadosNotas')) || [];
 
-function atualizarTela() {
-    lista.innerHTML = '';
-
-    for (let i = 0; i < dados.length; i++) {
-        let x = dados[i];
-        let cor = x.status === 'Aprovado' ? 'aprovado' : 'reprovado';
-
-        lista.innerHTML += `
-            <tr>
-                <td>${x.aluno}</td>
-                <td>${x.materia}</td>
-                <td>${x.nota1}</td>
-                <td>${x.nota2}</td>
-                <td>${x.media}</td>
-                <td class="${cor}">${x.status}</td>
-                <td><button class="excluir" onclick="remover(${i})">Excluir</button></td>
-            </tr>
-        `;
+function atualizar() {
+    lista.innerHTML = "<tr><th>Aluno</th><th>Materia</th><th>Nota 1</th><th>Nota 2</th><th>Media</th><th>Situação</th><th>Ação</th></tr>";
+    
+    let i = 0;
+    while (i < alunos.length) {
+        let x = alunos[i];
+            
+        lista.innerHTML += "<tr><td>" + x.aluno + "</td><td>" + x.materia + "</td><td>" + x.nota1 + "</td><td>" + x.nota2 + "</td><td>" + x.media + "</td><td>" + x.status + "</td><td><button class='excluir' onclick='remover(" + i + ")'>Excluir</button></td></tr>";
+        
+        i++;
     }
 }
 
-form.addEventListener('submit', function(e) {
+form.onsubmit = function(e) {
     e.preventDefault();
 
-    let n1 = parseFloat(document.getElementById('nota1').value);
-    let n2 = parseFloat(document.getElementById('nota2').value);
-    let media = ((n1 + n2) / 2).toFixed(1);
+    let nome = document.getElementById('aluno').value;
+    let mat = document.getElementById('materia').value;
+    let n1 = Number(document.getElementById('nota1').value);
+    let n2 = Number(document.getElementById('nota2').value);
 
-    dados.push({
-        aluno: document.getElementById('aluno').value,
-        materia: document.getElementById('materia').value,
+    let media = (n1 + n2) / 2;
+    let sit = "Reprovado";
+
+    if (media >= 6) {
+        sit = "Aprovado";
+    }
+
+    let dadosAlunos = {
+        aluno: nome,
+        materia: mat,
         nota1: n1,
         nota2: n2,
         media: media,
-        status: media >= 6 ? 'Aprovado' : 'Reprovado'
-    });
+        status: sit
+    };
 
-    localStorage.setItem('dadosNotas', JSON.stringify(dados));
-    atualizarTela();
+    alunos.push(dadosAlunos);
+    localStorage.setItem('dadosNotas', JSON.stringify(alunos));
+    
+    atualizar();
     form.reset();
-});
-
-function remover(i) {
-    dados.splice(i, 1);
-    localStorage.setItem('dadosNotas', JSON.stringify(dados));
-    atualizarTela();
 }
 
-atualizarTela();
+function remover(pos) {
+    alunos.splice(pos, 1);
+    localStorage.setItem('dadosNotas', JSON.stringify(alunos));
+    atualizar();
+}
+
+atualizar();
